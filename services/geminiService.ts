@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, GenerationConfig } from "@google/generative-ai";
 import type { Scorecard, ScorecardReview, FinancialData, ComprehensiveFinancialAnalysis, KPI, FinancialHealthReview, SuggestedKPI } from '../types';
 
-const API_KEY = process.env.API_KEY;
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 if (!API_KEY) {
   // In a real app, you might want to handle this more gracefully.
