@@ -11,11 +11,15 @@ if (!API_KEY) {
 
 const genAI = new GoogleGenerativeAI(API_KEY!);
 
-const model = genAI.getGenerativeModel({
+const jsonModel = genAI.getGenerativeModel({
   model: "gemini-1.5-flash",
   generationConfig: {
     responseMimeType: 'application/json',
   }
+});
+
+const textModel = genAI.getGenerativeModel({
+  model: "gemini-1.5-flash",
 });
 
 export const generateHiringCriteria = async (roleTitle: string): Promise<string[]> => {
@@ -23,7 +27,7 @@ export const generateHiringCriteria = async (roleTitle: string): Promise<string[
   try {
     const prompt = `As an expert HR consultant specializing in the Ugandan job market, suggest 5-7 key hiring criteria (competencies) for a "${roleTitle}". Focus on practical skills and cultural attributes vital for success. Examples could include 'integrity', 'adaptability', 'resourcefulness', 'navigating bureaucracy', or 'strong local network'. Return the response as a simple JSON array of strings.`;
 
-    const result = await model.generateContent(prompt);
+    const result = await jsonModel.generateContent(prompt);
     const response = result.response;
     
     const jsonStr = response.text().trim();
@@ -40,7 +44,7 @@ export const generatePrioritiesQuestions = async (businessContext: string): Prom
   try {
     const prompt = `Based on the leadership principles of "Power Score" by Geoff Smart and the financial discipline principles from "Simple Numbers, Straight Talk, Big Profits!" by Greg Crabtree, generate 5 insightful, thought-provoking questions to help a leader in Uganda define their top priorities. The business context is: "${businessContext}". Questions should be practical and consider local market dynamics, talent pool, and financial viability (like profitability and cash flow). Return the response as a simple JSON array of strings.`;
 
-    const result = await model.generateContent(prompt);
+    const result = await jsonModel.generateContent(prompt);
     const response = result.response;
     
     const jsonStr = response.text().trim();
@@ -66,7 +70,7 @@ For each competency, generate 2-3 behavioral interview questions. The questions 
 
         prompt += `\n\nFormat the output as clean markdown, with each competency as a heading, and questions as a numbered list.`;
 
-        const result = await model.generateContent(prompt);
+        const result = await textModel.generateContent(prompt);
         const response = result.response;
 
         return response.text() || '';
@@ -99,7 +103,7 @@ export const getCoachingTip = async (section: 'mission' | 'outcomes' | 'competen
     }
 
     try {
-        const result = await model.generateContent(prompt);
+        const result = await textModel.generateContent(prompt);
         const response = result.response;
         return response.text() || '';
     } catch (error) {
@@ -132,7 +136,7 @@ export const reviewScorecard = async (roleTitle: string, scorecard: Scorecard): 
 
 Return the feedback as a JSON object.`;
 
-    const result = await model.generateContent(prompt);
+    const result = await jsonModel.generateContent(prompt);
     const response = result.response;
 
     const jsonStr = response.text().trim();
@@ -158,7 +162,7 @@ export const reviewMissionStatement = async (roleTitle: string, mission: string)
 
         Provide concise, actionable feedback. Focus on making it more inspiring and relevant for a professional in Uganda. Suggest a more powerful phrasing if needed. Return only the feedback text.`;
 
-        const result = await model.generateContent(prompt);
+        const result = await textModel.generateContent(prompt);
         const response = result.response;
 
         return response.text() || '';
@@ -178,7 +182,7 @@ export const getAnswerFeedback = async (roleTitle: string, question: string, ans
 
         Provide concise, constructive, and encouraging feedback on their answer. Focus on whether they used specific examples (like the STAR method) and how well they linked their experience to the role's requirements. Keep feedback to 3-4 sentences.`;
 
-        const result = await model.generateContent(prompt);
+        const result = await textModel.generateContent(prompt);
         const response = result.response;
 
         return response.text() || 'Could not generate feedback.';
@@ -212,7 +216,7 @@ export const generateInterviewSummary = async (roleTitle: string, interviewHisto
         * Improvement 2 (e.g., "Connect personal experiences more directly to the mission of this specific role.")
         `;
 
-        const result = await model.generateContent(prompt);
+        const result = await textModel.generateContent(prompt);
         const response = result.response;
 
         return response.text() || 'Could not generate a summary.';
@@ -272,7 +276,7 @@ export const getComprehensiveFinancialAnalysis = async (data: FinancialData): Pr
 
 Return the entire analysis as a single JSON object.`;
 
-    const result = await model.generateContent(prompt);
+    const result = await jsonModel.generateContent(prompt);
     const response = result.response;
 
     const jsonStr = response.text().trim();
@@ -308,7 +312,7 @@ ${kpiString}
 
 Return the feedback as a JSON object.`;
 
-    const result = await model.generateContent(prompt);
+    const result = await jsonModel.generateContent(prompt);
     const response = result.response;
 
     const jsonStr = response.text().trim();
@@ -344,7 +348,7 @@ export const suggestKpis = async (financialData: FinancialData, existingKpis: KP
       Return the response as a JSON array of objects.
       `;
       
-      const result = await model.generateContent(prompt);
+      const result = await jsonModel.generateContent(prompt);
       const response = result.response;
       
       const jsonStr = response.text().trim();
