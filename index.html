@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apex OS | Leadership Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.18.0"
+  }
+}
+</script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f9fe;
+      background-image:
+        radial-gradient(at 80% 20%, hsla(212, 96%, 89%, 0.4) 0px, transparent 50%),
+        radial-gradient(at 20% 90%, hsla(33, 96%, 80%, 0.4) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, hsla(0, 0%, 100%, 0) 0px, transparent 50%);
+    }
+    
+    /* Custom Slider Styles */
+    .slider-thumb::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--thumb-color, #ffffff);
+      cursor: pointer;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+      margin-top: -7px; /* align thumb with track */
+    }
+
+    .slider-thumb::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--thumb-color, #ffffff);
+      cursor: pointer;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+    }
+  </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
