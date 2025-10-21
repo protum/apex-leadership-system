@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, GenerationConfig } from "@google/generative-ai";
 import type { Scorecard, ScorecardReview, FinancialData, ComprehensiveFinancialAnalysis, KPI, FinancialHealthReview, SuggestedKPI } from '../types';
 
 const API_KEY = process.env.API_KEY;
@@ -9,29 +9,24 @@ if (!API_KEY) {
   console.warn("API_KEY environment variable not set. Gemini API calls will fail.");
 }
 
-const ai = new GoogleGenAI({ apiKey: API_KEY! });
+const genAI = new GoogleGenerativeAI(API_KEY!);
+
+const model = genAI.getGenerativeModel({
+  model: "gemini-1.5-flash",
+  generationConfig: {
+    responseMimeType: 'application/json',
+  }
+});
 
 export const generateHiringCriteria = async (roleTitle: string): Promise<string[]> => {
   if (!API_KEY) return ["API Key not configured."];
   try {
     const prompt = `As an expert HR consultant specializing in the Ugandan job market, suggest 5-7 key hiring criteria (competencies) for a "${roleTitle}". Focus on practical skills and cultural attributes vital for success. Examples could include 'integrity', 'adaptability', 'resourcefulness', 'navigating bureaucracy', or 'strong local network'. Return the response as a simple JSON array of strings.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.STRING,
-            description: "A single key hiring competency."
-          }
-        },
-      },
-    });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
     
-    const jsonStr = response.text.trim();
+    const jsonStr = response.text().trim();
     const criteria = JSON.parse(jsonStr);
     return Array.isArray(criteria) ? criteria : [];
   } catch (error) {
@@ -45,22 +40,10 @@ export const generatePrioritiesQuestions = async (businessContext: string): Prom
   try {
     const prompt = `Based on the leadership principles of "Power Score" by Geoff Smart and the financial discipline principles from "Simple Numbers, Straight Talk, Big Profits!" by Greg Crabtree, generate 5 insightful, thought-provoking questions to help a leader in Uganda define their top priorities. The business context is: "${businessContext}". Questions should be practical and consider local market dynamics, talent pool, and financial viability (like profitability and cash flow). Return the response as a simple JSON array of strings.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.STRING,
-            description: "A single insightful question for a Ugandan leader."
-          }
-        },
-      },
-    });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
     
-    const jsonStr = response.text.trim();
+    const jsonStr = response.text().trim();
     const questions = JSON.parse(jsonStr);
     return Array.isArray(questions) ? questions : [];
   } catch (error) {
@@ -83,12 +66,10 @@ For each competency, generate 2-3 behavioral interview questions. The questions 
 
         prompt += `\n\nFormat the output as clean markdown, with each competency as a heading, and questions as a numbered list.`;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-        });
+        const result = await model.generateContent(prompt);
+        const response = result.response;
 
-        return response.text || '';
+        return response.text() || '';
     } catch (error) {
         console.error("Error generating interview questions:", error);
         return "An error occurred while generating interview questions.";
@@ -118,11 +99,9 @@ export const getCoachingTip = async (section: 'mission' | 'outcomes' | 'competen
     }
 
     try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-        });
-        return response.text || '';
+        const result = await model.generateContent(prompt);
+        const response = result.response;
+        return response.text() || '';
     } catch (error) {
         console.error("Error generating coaching tip:", error);
         return "An error occurred while generating a coaching tip.";
@@ -153,32 +132,10 @@ export const reviewScorecard = async (roleTitle: string, scorecard: Scorecard): 
 
 Return the feedback as a JSON object.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            missionFeedback: {
-              type: Type.STRING,
-              description: "Actionable feedback on the mission statement."
-            },
-            outcomesFeedback: {
-              type: Type.STRING,
-              description: "Actionable feedback on the outcomes."
-            },
-            competenciesFeedback: {
-              type: Type.STRING,
-              description: "Actionable feedback on the competencies."
-            }
-          },
-        }
-      }
-    });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
 
-    const jsonStr = response.text.trim();
+    const jsonStr = response.text().trim();
     const review = JSON.parse(jsonStr);
     return review as ScorecardReview;
 
@@ -201,12 +158,10 @@ export const reviewMissionStatement = async (roleTitle: string, mission: string)
 
         Provide concise, actionable feedback. Focus on making it more inspiring and relevant for a professional in Uganda. Suggest a more powerful phrasing if needed. Return only the feedback text.`;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-        });
+        const result = await model.generateContent(prompt);
+        const response = result.response;
 
-        return response.text || '';
+        return response.text() || '';
     } catch (error) {
         console.error("Error reviewing mission statement:", error);
         return "Failed to generate mission feedback. Please try again.";
@@ -223,12 +178,10 @@ export const getAnswerFeedback = async (roleTitle: string, question: string, ans
 
         Provide concise, constructive, and encouraging feedback on their answer. Focus on whether they used specific examples (like the STAR method) and how well they linked their experience to the role's requirements. Keep feedback to 3-4 sentences.`;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-        });
+        const result = await model.generateContent(prompt);
+        const response = result.response;
 
-        return response.text || 'Could not generate feedback.';
+        return response.text() || 'Could not generate feedback.';
     } catch (error) {
         console.error("Error generating answer feedback:", error);
         return "An error occurred while generating feedback.";
@@ -259,12 +212,10 @@ export const generateInterviewSummary = async (roleTitle: string, interviewHisto
         * Improvement 2 (e.g., "Connect personal experiences more directly to the mission of this specific role.")
         `;
 
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-        });
+        const result = await model.generateContent(prompt);
+        const response = result.response;
 
-        return response.text || 'Could not generate a summary.';
+        return response.text() || 'Could not generate a summary.';
     } catch (error) {
         console.error("Error generating interview summary:", error);
         return "An error occurred while generating the summary.";
@@ -321,41 +272,10 @@ export const getComprehensiveFinancialAnalysis = async (data: FinancialData): Pr
 
 Return the entire analysis as a single JSON object.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            profitabilityAnalysis: {
-              type: Type.STRING,
-              description: "Detailed analysis of the business's profitability, including calculated metrics and comparison to Crabtree's benchmarks."
-            },
-            laborEfficiencyAnalysis: {
-              type: Type.STRING,
-              description: "Detailed analysis of the Direct Labor Efficiency Ratio (DLER), its implications, and how it measures up."
-            },
-            cashFlowAnalysis: {
-              type: Type.STRING,
-              description: "Detailed analysis of cash flow based on the 4 Forces, including core capital and runway calculations."
-            },
-            overallSummary: {
-              type: Type.STRING,
-              description: "A concise summary of the overall financial health of the business."
-            },
-            recommendations: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-              description: "A list of 2-3 specific, actionable recommendations for financial improvement."
-            }
-          }
-        }
-      }
-    });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
 
-    const jsonStr = response.text.trim();
+    const jsonStr = response.text().trim();
     return JSON.parse(jsonStr) as ComprehensiveFinancialAnalysis;
   } catch (error) {
     console.error("Error generating comprehensive financial analysis:", error);
@@ -388,23 +308,10 @@ ${kpiString}
 
 Return the feedback as a JSON object.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            laborEfficiencyFeedback: { type: Type.STRING, description: "Feedback on labor efficiency." },
-            profitabilityFeedback: { type: Type.STRING, description: "Feedback on profitability." },
-            cashFlowFeedback: { type: Type.STRING, description: "Feedback on cash flow." },
-          },
-        },
-      },
-    });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
 
-    const jsonStr = response.text.trim();
+    const jsonStr = response.text().trim();
     return JSON.parse(jsonStr) as FinancialHealthReview;
   } catch (error) {
     console.error("Error generating financial health insights:", error);
@@ -437,27 +344,10 @@ export const suggestKpis = async (financialData: FinancialData, existingKpis: KP
       Return the response as a JSON array of objects.
       `;
       
-      const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: prompt,
-          config: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                  type: Type.ARRAY,
-                  items: {
-                      type: Type.OBJECT,
-                      properties: {
-                          name: { type: Type.STRING, description: "The name of the KPI." },
-                          targetValue: { type: Type.NUMBER, description: "A suggested realistic monthly target value." },
-                          unit: { type: Type.STRING, description: "The unit of measurement." },
-                          rationale: { type: Type.STRING, description: "A brief explanation of the KPI's importance." }
-                      }
-                  }
-              }
-          }
-      });
+      const result = await model.generateContent(prompt);
+      const response = result.response;
       
-      const jsonStr = response.text.trim();
+      const jsonStr = response.text().trim();
       return JSON.parse(jsonStr) as SuggestedKPI[];
   } catch (error) {
       console.error("Error suggesting KPIs:", error);

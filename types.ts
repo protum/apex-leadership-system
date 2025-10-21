@@ -1,4 +1,3 @@
-// FIX: Import React to provide the JSX namespace for the JSX.Element type.
 import React from 'react';
 
 export type Page = 'dashboard' | 'hiring' | 'priorities' | 'relationships' | 'assessment' | 'financials';
@@ -88,7 +87,6 @@ export interface Achievement {
   name: string;
   description: string;
   unlocked: boolean;
-  // FIX: Replaced JSX.Element with React.ReactElement to avoid issues with the JSX namespace not being found.
   icon: React.ReactElement;
 }
 
