@@ -1,4 +1,3 @@
-
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -10,7 +9,7 @@ try {
 } catch (error) {
   console.error('Environment validation failed:', error);
   // In development, show a helpful error message
-  if (import.meta.env.DEV) {
+  if (import.meta.env && import.meta.env.DEV) {
     document.body.innerHTML = `
       <div style="font-family: system-ui; padding: 2rem; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #dc2626;">⚠️ Configuration Error</h1>

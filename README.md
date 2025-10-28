@@ -93,18 +93,18 @@ The app will be available at `http://localhost:3000`
 
 ## Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm test` | Run tests in watch mode |
-| `npm run test:ui` | Run tests with UI |
+| Script                  | Description                   |
+| ----------------------- | ----------------------------- |
+| `npm run dev`           | Start development server      |
+| `npm run build`         | Build for production          |
+| `npm run preview`       | Preview production build      |
+| `npm test`              | Run tests in watch mode       |
+| `npm run test:ui`       | Run tests with UI             |
 | `npm run test:coverage` | Generate test coverage report |
-| `npm run lint` | Lint code |
-| `npm run lint:fix` | Lint and auto-fix issues |
-| `npm run format` | Format code with Prettier |
-| `npm run format:check` | Check code formatting |
+| `npm run lint`          | Lint code                     |
+| `npm run lint:fix`      | Lint and auto-fix issues      |
+| `npm run format`        | Format code with Prettier     |
+| `npm run format:check`  | Check code formatting         |
 
 ## Project Structure
 
@@ -158,6 +158,7 @@ The project uses TypeScript in strict mode. Key configurations:
 ### Testing
 
 Write tests for:
+
 - Utility functions
 - React components (critical paths)
 - API service functions
@@ -218,6 +219,7 @@ const data = parseAndValidate(jsonString, StringArraySchema);
 ## Error Handling
 
 The app includes:
+
 - Global Error Boundary component
 - Try-catch blocks around API calls
 - LocalStorage quota error handling
@@ -240,7 +242,7 @@ Then restart the dev server.
 Clear your browser's LocalStorage:
 
 ```javascript
-localStorage.clear()
+localStorage.clear();
 ```
 
 ### Build errors
@@ -279,6 +281,7 @@ Follow conventional commits:
 ## Acknowledgments
 
 Based on the leadership principles from:
+
 - "Who: The A Method for Hiring" by Geoff Smart
 - "Simple Numbers, Straight Talk, Big Profits!" by Gregory Crabtree
 - "Power Score" methodology
@@ -286,6 +289,7 @@ Based on the leadership principles from:
 ## Support
 
 For issues, questions, or suggestions:
+
 - Open an issue on GitHub
 - Contact: [Contact information to be added]
 

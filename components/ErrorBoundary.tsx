@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -25,7 +25,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('Error caught by ErrorBoundary:', error, errorInfo);
     this.setState({ error, errorInfo });
   }
@@ -38,7 +38,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     });
   };
 
-  render(): ReactNode {
+  override render(): ReactNode {
     if (this.state.hasError) {
       if (this.props.fallback) {
         return this.props.fallback;
@@ -63,9 +63,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                   />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                Something went wrong
-              </h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
               <p className="text-gray-600">
                 We apologize for the inconvenience. An unexpected error has occurred.
               </p>
@@ -77,9 +75,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                   Error Details (Click to expand)
                 </summary>
                 <div className="bg-gray-50 rounded-lg p-4 text-sm">
-                  <p className="font-semibold text-red-600 mb-2">
-                    {this.state.error.toString()}
-                  </p>
+                  <p className="font-semibold text-red-600 mb-2">{this.state.error.toString()}</p>
                   {this.state.errorInfo && (
                     <pre className="text-gray-600 overflow-x-auto whitespace-pre-wrap text-xs">
                       {this.state.errorInfo.componentStack}

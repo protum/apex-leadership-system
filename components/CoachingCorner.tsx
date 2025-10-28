@@ -21,9 +21,12 @@ const CoachingCorner: React.FC<CoachingCornerProps> = ({ tip, isLoading }) => {
         ) : (
           <div className="text-center text-gray-500">
             <div className="flex justify-center mb-2">
-              {React.cloneElement(ICONS.magic, { className: "h-8 w-8 text-blue-400" })}
+              {React.cloneElement(ICONS.magic, { className: 'h-8 w-8 text-blue-400' })}
             </div>
-            <p>Click the <span className="font-bold text-blue-500">magic wand icon</span> to get AI-powered guidance!</p>
+            <p>
+              Click the <span className="font-bold text-blue-500">magic wand icon</span> to get
+              AI-powered guidance!
+            </p>
           </div>
         )}
       </div>

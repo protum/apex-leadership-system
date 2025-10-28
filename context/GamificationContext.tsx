@@ -14,11 +14,14 @@ import Toast from '../components/Toast';
 
 const GamificationContext = createContext<GamificationContextType | undefined>(undefined);
 
-const initialAchievements = Object.keys(ACHIEVEMENTS_DATA).reduce((acc, key) => {
-  const id = key as AchievementId;
-  acc[id] = { ...ACHIEVEMENTS_DATA[id], unlocked: false };
-  return acc;
-}, {} as GamificationState['achievements']);
+const initialAchievements = Object.keys(ACHIEVEMENTS_DATA).reduce(
+  (acc, key) => {
+    const id = key as AchievementId;
+    acc[id] = { ...ACHIEVEMENTS_DATA[id], unlocked: false };
+    return acc;
+  },
+  {} as GamificationState['achievements']
+);
 
 const initialState: GamificationState = {
   points: 0,

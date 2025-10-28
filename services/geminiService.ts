@@ -20,7 +20,7 @@ import {
   SuggestedKPIsArraySchema,
 } from '../utils/validation';
 
-const API_KEY = process.env.API_KEY;
+const API_KEY = process.env['API_KEY'];
 
 if (!API_KEY) {
   console.warn('API_KEY environment variable not set. Gemini API calls will fail.');
@@ -30,10 +30,15 @@ const ai = new GoogleGenAI({ apiKey: API_KEY || '' });
 
 const checkApiKey = (): void => {
   if (!API_KEY) {
-    throw new Error(
-      'API Key not configured. Please set GEMINI_API_KEY in your .env.local file.'
-    );
+    throw new Error('API Key not configured. Please set GEMINI_API_KEY in your .env.local file.');
   }
+};
+
+const getResponseText = (response: { text?: string }): string => {
+  if (!response.text) {
+    throw new Error('No response text received from API');
+  }
+  return response.text.trim();
 };
 
 export const generateHiringCriteria = async (roleTitle: string): Promise<string[]> => {
@@ -58,7 +63,7 @@ export const generateHiringCriteria = async (roleTitle: string): Promise<string[
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, StringArraySchema);
   } catch (error) {
     console.error('Error generating hiring criteria:', error);
@@ -66,9 +71,7 @@ export const generateHiringCriteria = async (roleTitle: string): Promise<string[
   }
 };
 
-export const generatePrioritiesQuestions = async (
-  businessContext: string
-): Promise<string[]> => {
+export const generatePrioritiesQuestions = async (businessContext: string): Promise<string[]> => {
   try {
     checkApiKey();
     const validatedContext = validateInput(businessContext, 1000, 'Business context');
@@ -90,7 +93,7 @@ export const generatePrioritiesQuestions = async (
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, StringArraySchema);
   } catch (error) {
     console.error('Error generating priorities questions:', error);
@@ -227,7 +230,7 @@ Return the feedback as a JSON object.`;
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, ScorecardReviewSchema);
   } catch (error) {
     console.error('Error reviewing scorecard:', error);
@@ -433,7 +436,7 @@ Return the entire analysis as a single JSON object.`;
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, ComprehensiveFinancialAnalysisSchema);
   } catch (error) {
     console.error('Error generating comprehensive financial analysis:', error);
@@ -441,9 +444,7 @@ Return the entire analysis as a single JSON object.`;
   }
 };
 
-export const getFinancialHealthInsights = async (
-  kpis: KPI[]
-): Promise<FinancialHealthReview> => {
+export const getFinancialHealthInsights = async (kpis: KPI[]): Promise<FinancialHealthReview> => {
   try {
     checkApiKey();
 
@@ -454,8 +455,18 @@ export const getFinancialHealthInsights = async (
     const kpiString = kpis
       .map((k) => {
         const name = validateInput(k.name, 100, 'KPI name');
-        const currentValue = validateNumber(k.currentValue, -1_000_000_000, 1_000_000_000, 'Current value');
-        const targetValue = validateNumber(k.targetValue, -1_000_000_000, 1_000_000_000, 'Target value');
+        const currentValue = validateNumber(
+          k.currentValue,
+          -1_000_000_000,
+          1_000_000_000,
+          'Current value'
+        );
+        const targetValue = validateNumber(
+          k.targetValue,
+          -1_000_000_000,
+          1_000_000_000,
+          'Target value'
+        );
         const unit = validateInput(k.unit, 20, 'Unit');
         return `- ${name}: ${currentValue} ${unit} (Target: ${targetValue} ${unit})`;
       })
@@ -481,7 +492,10 @@ Return the feedback as a JSON object.`;
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-            laborEfficiencyFeedback: { type: Type.STRING, description: 'Feedback on labor efficiency.' },
+            laborEfficiencyFeedback: {
+              type: Type.STRING,
+              description: 'Feedback on labor efficiency.',
+            },
             profitabilityFeedback: { type: Type.STRING, description: 'Feedback on profitability.' },
             cashFlowFeedback: { type: Type.STRING, description: 'Feedback on cash flow.' },
           },
@@ -489,7 +503,7 @@ Return the feedback as a JSON object.`;
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, FinancialHealthReviewSchema);
   } catch (error) {
     console.error('Error generating financial health insights:', error);
@@ -563,7 +577,7 @@ export const suggestKpis = async (
       },
     });
 
-    const jsonStr = response.text.trim();
+    const jsonStr = getResponseText(response);
     return parseAndValidate(jsonStr, SuggestedKPIsArraySchema);
   } catch (error) {
     console.error('Error suggesting KPIs:', error);

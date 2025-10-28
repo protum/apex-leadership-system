@@ -24,6 +24,7 @@ export const validateInput = (
   }
 
   // Basic sanitization - remove control characters except newlines and tabs
+  // eslint-disable-next-line no-control-regex
   const sanitized = trimmed.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 
   return sanitized;
@@ -57,9 +58,7 @@ export const validateStringArray = (
     throw new Error(`${fieldName} cannot have more than ${maxItems} items`);
   }
 
-  return items.map((item, index) =>
-    validateInput(item, maxLength, `${fieldName}[${index}]`)
-  );
+  return items.map((item, index) => validateInput(item, maxLength, `${fieldName}[${index}]`));
 };
 
 /**
@@ -136,8 +135,9 @@ export const parseAndValidate = <T>(jsonStr: string, schema: z.ZodSchema<T>): T 
     return schema.parse(parsed);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error('Validation error:', error.errors);
-      throw new Error(`Invalid response format: ${error.errors[0]?.message || 'Unknown error'}`);
+      const zodError = error as z.ZodError;
+      console.error('Validation error:', zodError.issues);
+      throw new Error(`Invalid response format: ${zodError.issues[0]?.message || 'Unknown error'}`);
     }
     throw new Error('Failed to parse response');
   }

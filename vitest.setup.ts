@@ -8,4 +8,4 @@ afterEach(() => {
 });
 
 // Mock environment variables
-process.env.API_KEY = 'test-api-key';
+process.env['API_KEY'] = 'test-api-key';
