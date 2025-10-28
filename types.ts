@@ -1,7 +1,13 @@
 // FIX: Import React to provide the JSX namespace for the JSX.Element type.
 import React from 'react';
 
-export type Page = 'dashboard' | 'hiring' | 'priorities' | 'relationships' | 'assessment' | 'financials';
+export type Page =
+  | 'dashboard'
+  | 'hiring'
+  | 'priorities'
+  | 'relationships'
+  | 'assessment'
+  | 'financials';
 
 export interface Scorecard {
   mission: string;
@@ -78,7 +84,6 @@ export interface FinancialHealthReview {
   profitabilityFeedback: string;
   cashFlowFeedback: string;
 }
-
 
 // --- Gamification Types ---
 export type AchievementId = 'architect' | 'strategist' | 'connector' | 'insightful' | 'dataDriven';
