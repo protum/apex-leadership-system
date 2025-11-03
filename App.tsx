@@ -1,58 +1,83 @@
-import React, { useState, useCallback, lazy, Suspense } from 'react';
-import Sidebar from './components/Sidebar';
-import { Page } from './types';
-import { GamificationProvider } from './context/GamificationContext';
-import Spinner from './components/Spinner';
-
-// Lazy load page components for code-splitting
-const Dashboard = lazy(() => import('./components/Dashboard'));
-const HiringHub = lazy(() => import('./components/HiringHub'));
-const PrioritiesPlanner = lazy(() => import('./components/PrioritiesPlanner'));
-const RelationshipBuilder = lazy(() => import('./components/RelationshipBuilder'));
-const CEOSelfAssessment = lazy(() => import('./components/CEOSelfAssessment'));
-const FinancialsHub = lazy(() => import('./components/FinancialsHub'));
+import React, { useState, useEffect } from 'react';
+import { Page, User } from './biil-types';
+import Login from './biil-components/Login';
+import Navigation from './biil-components/Navigation';
+import Dashboard from './biil-components/Dashboard';
+import Properties from './biil-components/Properties';
+import Tenants from './biil-components/Tenants';
+import Issues from './biil-components/Issues';
+import BPR from './biil-components/BPR';
+import Metrics from './biil-components/Metrics';
+import Settings from './biil-components/Settings';
+import './styles.css';
 
 const App: React.FC = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [activePage, setActivePage] = useState<Page>('dashboard');
 
-  const renderContent = useCallback(() => {
+  useEffect(() => {
+    // Check for existing auth
+    const token = localStorage.getItem('token');
+    const savedUser = localStorage.getItem('user');
+    if (token && savedUser) {
+      setIsAuthenticated(true);
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
+
+  const handleLogin = (token: string, userData: User) => {
+    setIsAuthenticated(true);
+    setUser(userData);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setIsAuthenticated(false);
+    setUser(null);
+    setActivePage('dashboard');
+  };
+
+  const renderPage = () => {
     switch (activePage) {
       case 'dashboard':
         return <Dashboard />;
-      case 'hiring':
-        return <HiringHub />;
-      case 'priorities':
-        return <PrioritiesPlanner />;
-      case 'financials':
-        return <FinancialsHub />;
-      case 'relationships':
-        return <RelationshipBuilder />;
-      case 'assessment':
-        return <CEOSelfAssessment />;
+      case 'properties':
+        return <Properties />;
+      case 'tenants':
+        return <Tenants />;
+      case 'issues':
+        return <Issues />;
+      case 'bpr':
+        return <BPR />;
+      case 'metrics':
+        return <Metrics />;
+      case 'settings':
+        return <Settings />;
       default:
         return <Dashboard />;
     }
-  }, [activePage]);
-  
-  const suspenseFallback = (
-    <div className="flex items-center justify-center h-full w-full">
-      <Spinner />
-    </div>
-  );
+  };
+
+  if (!isAuthenticated || !user) {
+    return <Login onLogin={handleLogin} />;
+  }
 
   return (
-    <GamificationProvider>
-      <div className="flex h-screen font-sans text-gray-800">
-        <Sidebar activePage={activePage} setActivePage={setActivePage} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8 lg:p-12 pb-24 sm:pb-8 lg:pb-12">
-          <div className="max-w-7xl mx-auto">
-            <Suspense fallback={suspenseFallback}>
-              {renderContent()}
-            </Suspense>
-          </div>
-        </main>
-      </div>
-    </GamificationProvider>
+    <div className="flex h-screen bg-gray-50">
+      <Navigation
+        activePage={activePage}
+        setActivePage={setActivePage}
+        user={user}
+        onLogout={handleLogout}
+      />
+      <main className="flex-1 overflow-y-auto p-8">
+        <div className="max-w-7xl mx-auto">
+          {renderPage()}
+        </div>
+      </main>
+    </div>
   );
 };
 
